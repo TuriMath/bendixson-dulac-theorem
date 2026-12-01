@@ -60,4 +60,51 @@ lemma exists_cutoff {K U : Set (ℝ × ℝ)} (hK : IsCompact K) (hU : IsOpen U) 
     have : δ / 2 + δ / 2 = δ := by ring
     rwa [this] at h2
 
+/-- The image of a differentiable curve in the plane is Lebesgue-null. -/
+lemma volume_range_eq_zero {γ : ℝ → ℝ × ℝ} (hγ : Differentiable ℝ γ) :
+    volume (Set.range γ) = 0 := by
+  have hF : DifferentiableOn ℝ (fun q : ℝ × ℝ => γ q.1) univ :=
+    (hγ.comp differentiable_fst).differentiableOn
+  have hs : (volume : Measure (ℝ × ℝ)) (Set.univ ×ˢ ({0} : Set ℝ)) = 0 := by
+    rw [Measure.volume_eq_prod, Measure.prod_prod]; simp
+  have := addHaar_image_eq_zero_of_differentiableOn_of_addHaar_eq_zero volume
+    (hF.mono (subset_univ _)) hs
+  convert this using 2
+  ext z
+  constructor
+  · rintro ⟨t, rfl⟩; exact ⟨(t, 0), by simp, rfl⟩
+  · rintro ⟨q, -, rfl⟩; exact ⟨q.1, rfl⟩
+
+/-- The winding number is continuous off the curve. -/
+lemma continuousAt_windingNumber {γ : ℝ → ℝ × ℝ} (hγ : ContDiff ℝ 1 γ) (T : ℝ) {q : ℝ × ℝ}
+    (hq : q ∉ Set.range γ) (hrange : IsClosed (Set.range γ)) :
+    ContinuousAt (windingNumber γ T) q := by
+  have hγc : Continuous γ := hγ.continuous
+  have hdγ : Continuous (deriv γ) := hγ.continuous_deriv le_rfl
+  set Ω : Set (ℝ × ℝ) := (Set.range γ)ᶜ with hΩ
+  have hΩo : IsOpen Ω := hrange.isOpen_compl
+  have hcont : Continuous (fun p : Ω => ∫ t in (0 : ℝ)..T,
+      ((((γ t).1 - p.1.1) * (deriv γ t).2 - ((γ t).2 - p.1.2) * (deriv γ t).1) /
+        (((γ t).1 - p.1.1) ^ 2 + ((γ t).2 - p.1.2) ^ 2))) := by
+    refine intervalIntegral.continuous_parametric_intervalIntegral_of_continuous' ?_ 0 T
+    have hne : ∀ (p : Ω) (t : ℝ), ((γ t).1 - p.1.1) ^ 2 + ((γ t).2 - p.1.2) ^ 2 ≠ 0 := by
+      intro p t h0
+      apply p.2
+      refine ⟨t, ?_⟩
+      have h1 : (γ t).1 - p.1.1 = 0 := by nlinarith [sq_nonneg ((γ t).1 - p.1.1), sq_nonneg ((γ t).2 - p.1.2)]
+      have h2 : (γ t).2 - p.1.2 = 0 := by nlinarith [sq_nonneg ((γ t).1 - p.1.1), sq_nonneg ((γ t).2 - p.1.2)]
+      exact Prod.ext (by linarith) (by linarith)
+    have e1 : Continuous (fun x : Ω × ℝ => (γ x.2).1) := continuous_fst.comp (hγc.comp continuous_snd)
+    have e2 : Continuous (fun x : Ω × ℝ => (γ x.2).2) := continuous_snd.comp (hγc.comp continuous_snd)
+    have e3 : Continuous (fun x : Ω × ℝ => (deriv γ x.2).1) := continuous_fst.comp (hdγ.comp continuous_snd)
+    have e4 : Continuous (fun x : Ω × ℝ => (deriv γ x.2).2) := continuous_snd.comp (hdγ.comp continuous_snd)
+    have e5 : Continuous (fun x : Ω × ℝ => x.1.1.1) := continuous_fst.comp (continuous_subtype_val.comp continuous_fst)
+    have e6 : Continuous (fun x : Ω × ℝ => x.1.1.2) := continuous_snd.comp (continuous_subtype_val.comp continuous_fst)
+    exact Continuous.div (((e1.sub e5).mul e4).sub ((e2.sub e6).mul e3))
+      (((e1.sub e5).pow 2).add ((e2.sub e6).pow 2)) fun x => hne x.1 x.2
+  have : ContinuousOn (windingNumber γ T) Ω := by
+    rw [continuousOn_iff_continuous_restrict]
+    exact continuous_const.mul hcont
+  exact this.continuousAt (hΩo.mem_nhds hq)
+
 end TuriMath.BendixsonDulac
