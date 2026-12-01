@@ -44,7 +44,8 @@ theorem main : A.Statement := by
   have hP : ContDiffOn ℝ 1 (fun p => -(φ p * g p)) R := (hφ.mul hg).neg
   have hQ : ContDiffOn ℝ 1 (fun p => φ p * f p) R := hφ.mul hf
   obtain ⟨hint, heq⟩ := green_winding hT hper hγ1 hR hP hQ (Set.range_subset_iff.2 hmem)
-    hDo hDb hDR hw1 hw0
+    hDo hDb hDR
+    (by rcases hε with h | h <;> simp [h]) hw1 hw0
   have hh : ∀ p, fderiv ℝ (fun p => φ p * f p) p (1, 0) -
       fderiv ℝ (fun p => -(φ p * g p)) p (0, 1) = dulacExpr φ f g p := by
     intro p
