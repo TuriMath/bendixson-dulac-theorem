@@ -1,1 +1,4 @@
 # sha256  path. Statements locked after their A<->B PR merged. Lines are only ever added (scripts/gate.py, check 6).
+2c5f9155fa93f62f5dca15e78d4bed3d3ff568f7ddef3350bfaec38d3831a4e5  Theorems/BendixsonDulac/A.lean
+803f3ee850ac1e75fd8d2b2528c2ee8b90f92514417a3547c8d3d0761d84cd02  Theorems/BendixsonDulac/B.lean
+5731a2223c73ce24c930ab64aad7105730ace98f5a5d1bb4fb17480e44c926d8  Theorems/BendixsonDulac/Equiv.lean
