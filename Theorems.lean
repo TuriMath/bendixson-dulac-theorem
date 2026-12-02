@@ -27,3 +27,4 @@ import Theorems.BendixsonDulac.Lemmas.WindingInt
 import Theorems.BendixsonDulac.Lemmas.WindingProps
 import Theorems.BendixsonDulac.Lemmas.Orbit
 import Theorems.BendixsonDulac.Lemmas.Jordan
+import Theorems.BendixsonDulac.Proof

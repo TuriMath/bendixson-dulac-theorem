@@ -1,0 +1,25 @@
+{
+  "slug": "BendixsonDulac",
+  "issue": "TuriMath/bendixson-dulac-theorem#1",
+  "tier": 3,
+  "source": "Wikipedia, \"Bendixson–Dulac theorem\" (fetched 2026-12-01), citing T. A. Burton, Volterra Integral and Differential Equations, 2005, p. 318",
+  "statement_provenance": "blind-double",
+  "verdict": "proved",
+  "attempts": {"formalize_rounds": 1, "equiv": 1, "prove": 3},
+  "mathlib_lemmas": [
+    "integral_comp_polarCoord_symm",
+    "integral_prod_symm",
+    "integral_prod_left",
+    "integral_prod_right'",
+    "ContDiffBump",
+    "contDiff_one_iff_deriv",
+    "intervalIntegral.intervalIntegral_pos_of_pos_on",
+    "integral_pos_iff_support_of_nonneg_ae",
+    "IsOpen.measure_pos",
+    "notMem_tsupport_iff_eventuallyEq"
+  ],
+  "calibration": false,
+  "toolchain": "leanprover/lean4:v4.36.0",
+  "mathlib_rev": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+  "notes": "Split into lemma issues #3-#6. L1 (#3): winding number of a C1 closed curve defined analytically (integral of the angle form), integer-valued, locally constant, zero far away, zero at points outside a simply connected R containing the curve. L2 (#4): minimal period makes the orbit a Jordan curve (ODE uniqueness); our own Jordan curve theorem (copied into Theorems/BendixsonDulac/Jordan) gives interior U; winding number is 0 on the exterior and a constant eps on U, and eps != 0 because otherwise Green applied to (f, g) itself would give the integral of f^2+g^2 along the orbit = 0. So U is inside R. We only needed eps != 0, not eps = +-1. L3 (#5): Green's theorem with winding number, proved analytically rather than via polygons as first planned: Biot-Savart potential V = k * curl(omega) has curl V = curl(omega) (polar coordinates), circulation of V equals the integral of w * curl(omega) (Fubini plus the winding-number definition), omega - V is almost closed (Poincare lemma with defect), then C1 approximation and a cut-off. L4 (#6): with omega = phi(f dy - g dx) the circulation along the orbit is identically 0, so eps * integral over U of the Dulac expression = 0, contradicting a.e. strict sign on the nonempty open U. Rejected first: Liouville/flow-area route (needs C1 dependence on initial data, which neither Mathlib nor our repos have). No hypothesis of the statement was weakened."
+}
